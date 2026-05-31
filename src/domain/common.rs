@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BaseResponse<T> {
     pub status: String,
+    pub code: u16,
     pub message: String,
     pub data: Option<T>,
 }
@@ -12,10 +13,15 @@ pub struct BaseResponse<T> {
 pub struct Event {
     pub date: String,
     pub description: String,
-    pub is_past: bool,
-    pub is_future: bool,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ClientResponse {
+    pub status: String,
+    pub code: u16,
+    pub message: String,
+    pub data: Vec<Event>,
+}
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchOption {
     pub year: String,

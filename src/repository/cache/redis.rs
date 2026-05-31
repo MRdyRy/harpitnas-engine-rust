@@ -31,6 +31,7 @@ pub trait CacheProvider {
     async fn get(&self, key: &str) -> Result<Option<String>, Error>;
     async fn set(&self, key: &str, value: &str, ttl: Option<u64>) -> Result<(), Error>;
     async fn delete(&self, key: &str) -> Result<(), Error>;
+    async fn set_collection(&self, key: &str, value: Vec<String>) -> Result<(), Error>;
 }
 
 impl RedisClient {
@@ -123,6 +124,18 @@ impl CacheProvider for RedisClient {
         let mut conn = self.pool.get().await.ok().unwrap();
         let _: Option<()> = redis::cmd("DEL")
             .arg(key)
+            .query_async(&mut *conn)
+            .await
+            .ok();
+        Ok(())
+    }
+
+    async fn set_collection(&self, key: &str, value: Vec<String>) -> Result<(), Error> {
+        let mut conn = self.pool.get().await.ok().unwrap();
+        let data = serde_json::to_string(&value).unwrap();
+        let _: Option<()> = redis::cmd("SET")
+            .arg(key)
+            .arg(data)
             .query_async(&mut *conn)
             .await
             .ok();
